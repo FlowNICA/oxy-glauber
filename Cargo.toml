@@ -1,7 +1,7 @@
 # Cargo.toml
 [package]
 name = "oxy-glauber"
-version = "0.3.6"
+version = "0.3.7"
 edition = "2024"
 authors = ["Constantin Loizides and others"]
 description = "Monte Carlo Glauber Model for Heavy-Ion Collisions - Rust port"
@@ -9,18 +9,19 @@ license = "GPL-3.0"
 repository = "https://github.com/FlowNICA/oxy-glauber"
 
 [dependencies]
-oxiroot = { git = "https://github.com/mathieuouillon/oxiroot", tag = "v0.3.0", default-features = false }
-rand = "0.10.2"
+# The oxiroot repo was deleted from GitHub; rhizoid is its successor. The fork has
+# no tags yet, so pin by branch (or switch to a rev once one does).
+rhizoid-io = { git = "https://github.com/FlowNICA/rhizoid", branch = "main", default-features = false }
+rand = "0.10.5"
 rand_distr = "0.6.0"
 num-traits = "0.2.19"
-anyhow = "1.0.104"
-thiserror = "2.0.20"
+thiserror = "2.0.21"
 rayon = "1.12.0"
 rand_chacha = "0.10.0"
-serde = {version = "1.0.229", features = ["derive"] }
+serde = {version = "1.0.230", features = ["derive"] }
 plotters = "0.3.7"
-parquet = { version = "59.2.0", default-features = false, features = ["zstd"] }
+parquet = { version = "59.3.3", default-features = false, features = ["zstd"] }
 ron = "0.12"
 
 [dev-dependencies]
-env_logger = "0.11.11"
+env_logger = "0.11.13"

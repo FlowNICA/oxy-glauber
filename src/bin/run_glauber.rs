@@ -1,9 +1,9 @@
 // src/bin/run_glauber.rs
-use oxiroot::Compression;
-use oxiroot::tree::{Branch, Tree};
 use oxy_glauber::{RunConfig, TGlauberMC};
 use rand::SeedableRng;
 use rand_chacha::ChaCha8Rng;
+use rhizoid_io::columnar::Column;
+use rhizoid_io::{Compression, FileWriter, TreeOptions, WriteOptions};
 use std::env;
 
 fn print_usage() {
@@ -261,7 +261,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("Average Ecc2: {:.4}", ecc2_avg);
     println!("Average Ecc3: {:.4}", ecc3_avg);
 
-    // Save to ROOT file using oxiroot
+    // Save to ROOT file using rhizoid
     println!("\nSaving results to {}", output);
 
     // Prepare data
@@ -271,18 +271,21 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let ecc2: Vec<f32> = events.iter().map(|e| e.ecc2).collect();
     let ecc3: Vec<f32> = events.iter().map(|e| e.ecc3).collect();
 
-    let tree = Tree::new(
-        "glauber",
-        vec![
-            Branch::f32("Npart", npart),
-            Branch::f32("Ncoll", ncoll),
-            Branch::f32("B", b),
-            Branch::f32("Ecc2", ecc2),
-            Branch::f32("Ecc3", ecc3),
-        ],
-    );
     // Same codec as run_save_ntuple.rs (see its `COMPRESSION` for the measurements).
-    tree.write_root(&output, Compression::Lzma(9))?;
+    const COMPRESSION: Compression = Compression::lzma::<9>();
+    let file = FileWriter::create(&output, WriteOptions::new().compression(COMPRESSION))?;
+    file.put_tree(
+        "glauber",
+        [
+            ("Npart", Column::from(npart)),
+            ("Ncoll", Column::from(ncoll)),
+            ("B", Column::from(b)),
+            ("Ecc2", Column::from(ecc2)),
+            ("Ecc3", Column::from(ecc3)),
+        ],
+        TreeOptions::new(),
+    )?;
+    file.finish()?;
 
     println!("Done!");
 

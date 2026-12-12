@@ -1,9 +1,9 @@
 // src/bin/run_smear_ntuple.rs
-use oxiroot::Compression;
-use oxiroot::tree::{Branch, Tree};
 use oxy_glauber::{RunConfig, TGlauberEvent, TGlauberMC};
 use rand::SeedableRng;
 use rand_chacha::ChaCha8Rng;
+use rhizoid_io::columnar::Column;
+use rhizoid_io::{Compression, FileWriter, TreeOptions, WriteOptions};
 use std::env;
 
 fn print_usage() {
@@ -250,20 +250,23 @@ fn run_and_smear_ntuple(
     let ecc3: Vec<f32> = events.iter().map(|e| e.ecc3).collect();
 
     // Write to ROOT file
-    let tree = Tree::new(
-        "glauber_smeared",
-        vec![
-            Branch::f32("Npart", npart),
-            Branch::f32("Ncoll", ncoll),
-            Branch::f32("B", b),
-            Branch::f32("Ecc2", ecc2),
-            Branch::f32("Ecc2Smeared", smeared_ecc2),
-            Branch::f32("Ecc3", ecc3),
-            Branch::f32("Ecc3Smeared", placeholder_ecc3),
-        ],
-    );
     // Same codec as run_save_ntuple.rs (see its `COMPRESSION` for the measurements).
-    tree.write_root(filename, Compression::Lzma(9))?;
+    const COMPRESSION: Compression = Compression::lzma::<9>();
+    let file = FileWriter::create(filename, WriteOptions::new().compression(COMPRESSION))?;
+    file.put_tree(
+        "glauber_smeared",
+        [
+            ("Npart", Column::from(npart)),
+            ("Ncoll", Column::from(ncoll)),
+            ("B", Column::from(b)),
+            ("Ecc2", Column::from(ecc2)),
+            ("Ecc2Smeared", Column::from(smeared_ecc2)),
+            ("Ecc3", Column::from(ecc3)),
+            ("Ecc3Smeared", Column::from(placeholder_ecc3)),
+        ],
+        TreeOptions::new(),
+    )?;
+    file.finish()?;
 
     println!();
     println!(

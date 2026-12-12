@@ -34,7 +34,7 @@ The code supports a wide range of nuclei, deformation parameters, and nucleon-nu
 - **Reproducible runs**: The same `--seed` gives identical output, in both single- and multi-threaded mode
 - **3D Glauber mode** (optional, toggled in a run configuration file): Gaussian NN collision probability, time-ordered collision cascade with QCD string production, and eccentricities of smeared participant densities and of the string energy density vs. η_s, following [3dMCGlauber](https://github.com/FlowNICA/3dMCGlauber)
 - **Multi-threaded parallel execution**: Automatically uses all available CPU cores for large event counts
-- **ROOT output**: Write results directly to LZMA-compressed ROOT TTrees using the [`oxiroot`](https://github.com/mathieuouillon/oxiroot) crate
+- **ROOT output**: Write results directly to LZMA-compressed ROOT TTrees using the [`rhizoid`](https://github.com/FlowNICA/rhizoid) crate
 - **Parquet output**: Write results to size-optimized Apache Parquet files using the `parquet` crate
 - **Command-line interface**: Ready-to-run binaries with argument parsing
 
